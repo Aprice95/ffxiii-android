@@ -145,7 +145,11 @@ Ordered by how much they block progress:
 One session of the opening, about 13 minutes from boot, in RPCS3 0.0.43-20680
 on the owner's Mac. Boot took under a second. The log file captured Notice
 level and above; the GUI's Trace setting did not reach the file, so there are
-no per-call trace counts. FPS was not recorded.
+no per-call trace counts.
+
+**FPS:** about 30 most of the time, as watched by the owner in RPCS3's window
+title (not logged). That matches the 30 FPS the PS3 version targets, so a Mac
+running RPCS3 already holds full speed in the opening.
 
 ### Firmware libraries RPCS3 loads (LLE)
 
@@ -219,4 +223,5 @@ microsecond is multiplied by millions.
    later optimization.
 
 **Still to capture:** trace-level HLE call counts (needs per-module log levels
-in RPCS3's config and a restart of the game) and FPS figures.
+in RPCS3's config and a restart of the game) and a logged FPS trace for
+heavier scenes than the opening.
