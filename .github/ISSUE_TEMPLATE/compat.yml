@@ -1,0 +1,37 @@
+name: Compatibility report
+description: Tell us how the port runs on your device
+labels: [compatibility]
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Device
+    validations:
+      required: true
+  - type: input
+    id: soc
+    attributes:
+      label: SoC
+      placeholder: Snapdragon 8 Elite Gen 5
+    validations:
+      required: true
+  - type: input
+    id: driver
+    attributes:
+      label: GPU driver
+      placeholder: stock, or the custom driver name and version
+  - type: dropdown
+    id: screen
+    attributes:
+      label: Screen
+      options: [Phone screen, Fold cover screen, Fold inner screen, Tablet, External display]
+    validations:
+      required: true
+  - type: input
+    id: fps
+    attributes:
+      label: FPS observed (and where)
+  - type: textarea
+    id: issues
+    attributes:
+      label: Issues seen

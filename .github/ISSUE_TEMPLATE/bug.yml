@@ -1,0 +1,47 @@
+name: Bug report
+description: Something went wrong during setup or in game
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please don't attach game files, disassembly or data dumps. Logs and screenshots of the problem are fine.
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      placeholder: Galaxy Z Fold 8
+    validations:
+      required: true
+  - type: input
+    id: android
+    attributes:
+      label: Android version
+      placeholder: "16"
+    validations:
+      required: true
+  - type: input
+    id: app_version
+    attributes:
+      label: App version
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Setup step or in-game location
+      description: Which setup step failed, or where in the game it happened.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Settings → Export log, then attach the file here.
