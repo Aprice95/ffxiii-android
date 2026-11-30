@@ -1,0 +1,54 @@
+cmake_minimum_required(VERSION 3.20)
+project(ffx_builder LANGUAGES C CXX)
+
+# Builder core: the game-agnostic pipeline shared by the Android app and the
+# desktop CLI (spec §5.0). C++23 for std::expected.
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+option(FFX_ASAN "Build with AddressSanitizer + UBSan" OFF)
+option(FFX_BUILD_TESTS "Build unit tests" ON)
+
+if(FFX_ASAN)
+  add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
+  add_link_options(-fsanitize=address,undefined)
+endif()
+
+include(FetchContent)
+set(FETCHCONTENT_QUIET ON)
+
+# Mbed TLS (Apache-2.0): SHA-256 now, AES for the SELF decryptor later.
+FetchContent_Declare(mbedtls
+  URL https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.2/mbedtls-3.6.2.tar.bz2
+  URL_HASH SHA256=8b54fb9bcf4d5a7078028e0520acddefb7900b3e66fec7f7175bb5b7d85ccdca
+  DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+set(ENABLE_PROGRAMS OFF CACHE BOOL "" FORCE)
+set(ENABLE_TESTING OFF CACHE BOOL "" FORCE)
+set(MBEDTLS_FATAL_WARNINGS OFF CACHE BOOL "" FORCE)
+set(USE_SHARED_MBEDTLS_LIBRARY OFF CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(mbedtls)
+
+add_library(ffx_builder STATIC
+  src/sha256.cpp
+)
+target_include_directories(ffx_builder PUBLIC include)
+target_link_libraries(ffx_builder PRIVATE mbedcrypto)
+target_compile_options(ffx_builder PRIVATE -Wall -Wextra -Wpedantic)
+
+if(FFX_BUILD_TESTS)
+  FetchContent_Declare(googletest
+    URL https://github.com/google/googletest/archive/refs/tags/v1.17.0.tar.gz
+    URL_HASH SHA256=65fab701d9829d38cb77c14acdc431d2108bfdbf8979e40eb8ae567edf10b27c
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+  set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+  FetchContent_MakeAvailable(googletest)
+
+  enable_testing()
+  include(GoogleTest)
+  add_executable(ffx_builder_tests
+    tests/sha256_test.cpp
+  )
+  target_link_libraries(ffx_builder_tests PRIVATE ffx_builder GTest::gtest_main)
+  gtest_discover_tests(ffx_builder_tests DISCOVERY_TIMEOUT 60)
+endif()
