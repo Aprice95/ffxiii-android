@@ -38,7 +38,7 @@ compare our C++ lifter's output with the upstream Python lifter's, byte for byte
 
 ## Player setup flow
 
-1. **Pick game.** Android's folder picker. `PARAM.SFO` must say `BLUS30416`.
+1. **Pick game.** Android's folder picker. `PARAM.SFO` must say `MRTC00003` (the US disc's internal serial; `BLUS-30416` is the case ID).
 2. **Verify.** Sizes and SHA-256 against `games/BLUS30416/manifest.json`, with
    specific errors: missing, truncated, modified.
 3. **Copy** game data into app storage for fast file access.

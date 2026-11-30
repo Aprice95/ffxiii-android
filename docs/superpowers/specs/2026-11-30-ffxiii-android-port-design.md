@@ -2,7 +2,7 @@
 
 - **Date:** 2026-11-30
 - **Status:** Draft for approval
-- **Game:** Final Fantasy XIII, PS3, USA/Canada disc (title ID BLUS-30416)
+- **Game:** Final Fantasy XIII, PS3, USA/Canada disc (case ID BLUS-30416; the disc itself identifies as serial `MRTC00003` in `PARAM.SFO` and `PS3_DISC.SFB`)
 - **Reference device:** Samsung Galaxy Z Fold 8
 
 ---
@@ -155,8 +155,9 @@ after the app is killed, the phone reboots or storage runs low:
    URI permission. Accepted inputs:
    (a) an extracted disc folder (contains `PS3_GAME/` and `PS3_DISC.SFB`);
    (b) a decrypted (plain) ISO (read through a small ISO9660/UDF reader).
-   The app reads `PS3_GAME/PARAM.SFO`. If the title ID is not `BLUS30416` it says
-   so ("This is a different game or region").
+   The app reads `PS3_GAME/PARAM.SFO` and `PS3_DISC.SFB`. If the disc serial is
+   not `MRTC00003` (the US disc's internal serial; `BLUS-30416` is only printed on
+   the case) it says so ("This is a different game or region").
 2. **Verify.** Compute the SHA-256 of `EBOOT.BIN` and compare it with the known
    retail hash. Check that the data files listed in a committed manifest
    (path, size, SHA-256) are present and match. Hashes are not copyrightable

@@ -15,7 +15,7 @@
 - License: GPL-3.0-or-later for this repo. Dependencies must be GPL-3.0-compatible. **No GPL-2.0-only code (RPCS3, scetool) may be copied.**
 - Never commit game files, firmware, keys other than `builder/self/keys/appldr.toml` (added in a later plan), or generated `ppu_recomp_*.cpp`/`spu_recomp_*` code.
 - Blocked extensions (case-insensitive): `.bin .elf .self .sprx .prx .pup .iso .7z .rap .dkey .sfo .trp`. Max committed file size: 5 MB.
-- Target title: `BLUS30416` (Final Fantasy XIII, USA/Canada disc).
+- Target title: `BLUS30416` on the case (Final Fantasy XIII, USA/Canada disc); the disc's `PARAM.SFO`/`PS3_DISC.SFB` serial is `MRTC00003`. Repo paths use `BLUS30416`; manifest `title_id` is `MRTC00003`.
 - Manifest paths are relative to the disc root, use `/` separators, and are sorted byte-wise.
 - Commits are signed off (DCO): `git commit -s`.
 - ps3recomp is pinned at `e85647a33ce5f9391788f0e3f52ab395a7fe6a89`.
@@ -282,7 +282,7 @@ These are outward-facing actions. **The executor must get the owner's explicit g
 - Produces: `scripts/analyze_game.sh <disc_root> <decrypted_eboot.elf> <out_dir>`. Its outputs go to `<out_dir>` (default `game/analysis/`, which is gitignored), plus a summary printed as Markdown on stdout.
 
 - [ ] **Step 1: Extract the disc.** Extract the owner's archive into `game/` with `7zz x` and confirm `game/PS3_GAME/PARAM.SFO` exists. If it is an ISO, extract it with `7zz x` as well, and record which kind it was in the report (it tells us whether decrypted-ISO support matters).
-- [ ] **Step 2: Check the title.** Run `build/builder/ffx-build sfo game/PS3_GAME/PARAM.SFO`. Expected: `TITLE_ID=BLUS30416`. Record `APP_VER` and `VERSION`.
+- [ ] **Step 2: Check the title.** Run `build/builder/ffx-build sfo game/PS3_GAME/PARAM.SFO`. Expected: `TITLE_ID=MRTC00003` (see Global Constraints). Record `APP_VER` and `VERSION`.
 - [ ] **Step 3: Generate and commit the manifest.** Run `ffx-build manifest create game -o games/BLUS30416/manifest.json`, then `ffx-build manifest verify games/BLUS30416/manifest.json game --full`. Expected: `OK`. Spot-check that the file contains only paths, sizes and hashes.
 - [ ] **Step 4: Decrypt the EBOOT (temporary M1 route; the on-phone decryptor comes later).** In RPCS3: File → Add Games → `game/`; Utilities → Decrypt PS3 Binaries → `game/PS3_GAME/USRDIR/EBOOT.BIN`. Expected: `EBOOT.elf` next to it. Record its SHA-256 (it becomes the post-decrypt check in spec §5.1 step 4).
 - [ ] **Step 5: Write `scripts/analyze_game.sh`.** It runs, quoting every path: `ppu_loader.py` (function list, imports, TOC), `prx_analyzer.py --stubs` (module and NID coverage against `MODULE_STATUS.md`), SPU image extraction and counts, a `.sprx` list, and `strings` scans for middleware signatures (`Havok`, `Bink`, `Scaleform`, `CRI`, `PhyreEngine`, `FMOD`, `Wwise`). It prints Markdown tables of counts only.
