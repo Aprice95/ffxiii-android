@@ -69,7 +69,7 @@ includes the legal rules every contribution must follow.
 
 ## Mirrors
 
-- GitHub: _to be added_
+- GitHub (primary): https://github.com/Aprice95/ffxiii-android
 - Codeberg: _to be added_
 
 ## License

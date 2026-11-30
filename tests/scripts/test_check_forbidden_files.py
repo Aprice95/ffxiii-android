@@ -69,3 +69,22 @@ def test_catches_case_nesting_and_force_added(tmp_path):
     )
     assert result.returncode == 1
     assert "game/EBOOT.BIN: extension" in result.stdout
+
+
+def test_staged_catches_renamed_and_copied_files(tmp_path):
+    """`git mv notes.txt EBOOT.BIN` stages a rename, which the hook must still see."""
+    def git(*args):
+        subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True)
+
+    git("init", "-q")
+    git("config", "user.email", "test@example.invalid")
+    git("config", "user.name", "test")
+    (tmp_path / "notes.txt").write_text("some notes that are long enough to rename\n" * 20)
+    git("add", "notes.txt")
+    git("commit", "-q", "-m", "init", "--no-verify")
+    git("mv", "notes.txt", "EBOOT.BIN")
+
+    result = subprocess.run([sys.executable, str(SCRIPT), "--staged"],
+                            cwd=tmp_path, capture_output=True, text=True)
+    assert result.returncode == 1
+    assert "EBOOT.BIN: extension" in result.stdout

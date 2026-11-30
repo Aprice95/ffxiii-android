@@ -63,7 +63,8 @@ def main(argv: list[str]) -> int:
     ) if argv[:1] in (["--staged"], ["--all"]) else Path.cwd()
 
     if argv == ["--staged"]:
-        paths = _git_paths(["diff", "--cached", "--name-only", "--diff-filter=AM"], root)
+        # Everything staged except deletions: renames, copies and type changes too.
+        paths = _git_paths(["diff", "--cached", "--name-only", "--diff-filter=d"], root)
     elif argv == ["--all"]:
         paths = _git_paths(["ls-files"], root)
     elif argv and not any(a.startswith("--") for a in argv):
