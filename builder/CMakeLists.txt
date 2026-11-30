@@ -45,6 +45,10 @@ target_include_directories(ffx_builder PUBLIC include)
 target_link_libraries(ffx_builder PRIVATE mbedcrypto nlohmann_json::nlohmann_json)
 target_compile_options(ffx_builder PRIVATE -Wall -Wextra -Wpedantic)
 
+add_executable(ffx-build cli/main.cpp)
+target_link_libraries(ffx-build PRIVATE ffx_builder)
+target_compile_options(ffx-build PRIVATE -Wall -Wextra -Wpedantic)
+
 if(FFX_BUILD_TESTS)
   FetchContent_Declare(googletest
     URL https://github.com/google/googletest/archive/refs/tags/v1.17.0.tar.gz
@@ -63,4 +67,16 @@ if(FFX_BUILD_TESTS)
   target_include_directories(ffx_builder_tests PRIVATE tests)
   target_link_libraries(ffx_builder_tests PRIVATE ffx_builder GTest::gtest_main)
   gtest_discover_tests(ffx_builder_tests DISCOVERY_TIMEOUT 60)
+
+  add_executable(ffx_make_fixture tests/make_fixture_main.cpp)
+  target_include_directories(ffx_make_fixture PRIVATE tests)
+  foreach(case usage sfo manifest)
+    add_test(NAME cli.${case}
+      COMMAND ${CMAKE_COMMAND}
+        -DFFX_BUILD=$<TARGET_FILE:ffx-build>
+        -DMAKE_FIXTURE=$<TARGET_FILE:ffx_make_fixture>
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/cli_work_${case}
+        -DCASE=${case}
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/cli_test.cmake)
+  endforeach()
 endif()
