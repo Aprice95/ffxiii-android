@@ -6,6 +6,8 @@
 
 #include <algorithm>
 #include <cctype>
+#include <functional>
+#include <set>
 #include <system_error>
 
 namespace fs = std::filesystem;
@@ -35,6 +37,25 @@ bool iequals(std::string_view a, std::string_view b) {
 
 bool iends_with(std::string_view s, std::string_view suffix) {
     return s.size() >= suffix.size() && iequals(s.substr(s.size() - suffix.size()), suffix);
+}
+
+// A manifest path must stay inside the game folder: relative, '/'-separated,
+// and made only of real names (no empty, "." or ".." parts, no backslashes).
+bool is_safe_relative_path(std::string_view rel) {
+    if (rel.empty() || rel.front() == '/') return false;
+    if (rel.find('\\') != std::string_view::npos || rel.find('\0') != std::string_view::npos) {
+        return false;
+    }
+    std::size_t start = 0;
+    for (;;) {
+        const std::size_t slash = rel.find('/', start);
+        const std::string_view part = rel.substr(start, slash == std::string_view::npos
+                                                            ? std::string_view::npos
+                                                            : slash - start);
+        if (part.empty() || part == "." || part == "..") return false;
+        if (slash == std::string_view::npos) return true;
+        start = slash + 1;
+    }
 }
 
 // Combines per-file progress into progress over the whole job.
@@ -142,9 +163,12 @@ std::expected<Manifest, std::string> manifest_from_json(std::string_view text) {
         m.schema = j.at("schema").get<int>();
         if (m.schema != 1) return std::unexpected("unsupported manifest schema " + std::to_string(m.schema));
         m.title_id = j.at("title_id").get<std::string>();
+        std::set<std::string, std::less<>> seen;
         for (const auto& f : j.at("files")) {
             ManifestEntry e;
             e.path = f.at("path").get<std::string>();
+            if (!is_safe_relative_path(e.path)) return std::unexpected("unsafe path in manifest: " + e.path);
+            if (!seen.insert(e.path).second) return std::unexpected("duplicate path in manifest: " + e.path);
             e.size = f.at("size").get<std::uint64_t>();
             e.key = f.at("key").get<bool>();
             auto digest = from_hex(f.at("sha256").get<std::string>());

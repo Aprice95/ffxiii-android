@@ -164,3 +164,24 @@ TEST(ManifestRules, KeyAndJunkFiles) {
     EXPECT_TRUE(ffx::is_junk_file("x/desktop.ini"));
     EXPECT_FALSE(ffx::is_junk_file("PS3_GAME/USRDIR/EBOOT.BIN"));
 }
+
+// A manifest's paths are joined onto the player's game folder, so they must
+// never be able to name anything outside it.
+TEST(ManifestRules, RejectsUnsafePaths) {
+    const std::string hash(64, 'a');
+    auto with_path = [&](std::string_view path) {
+        return R"({"schema":1,"title_id":"MRTC00003","files":[{"path":")" + std::string(path) +
+               R"(","size":1,"sha256":")" + hash + R"(","key":false}]})";
+    };
+    for (const char* bad : {"../outside.bin", "PS3_GAME/../../outside", "/etc/passwd", "",
+                            "PS3_GAME\\\\USRDIR\\\\EBOOT.BIN", "PS3_GAME//x", "./PS3_GAME/x",
+                            "PS3_GAME/USRDIR/"}) {
+        EXPECT_FALSE(ffx::manifest_from_json(with_path(bad))) << "accepted: " << bad;
+    }
+    EXPECT_TRUE(ffx::manifest_from_json(with_path("PS3_GAME/USRDIR/white_data/a b (c).bin")));
+
+    const std::string dup = R"({"schema":1,"title_id":"X","files":[)"
+                            R"({"path":"a","size":1,"sha256":")" + hash + R"(","key":false},)"
+                            R"({"path":"a","size":1,"sha256":")" + hash + R"(","key":false}]})";
+    EXPECT_FALSE(ffx::manifest_from_json(dup)) << "accepted a duplicate path";
+}
