@@ -142,5 +142,81 @@ Ordered by how much they block progress:
 
 ## 9. RPCS3 baseline
 
-_To be added in Task 11: modules loaded, the most frequent HLE calls,
-unimplemented warnings, SPU and SPURS creation patterns, FPS on this Mac._
+One session of the opening, about 13 minutes from boot, in RPCS3 0.0.43-20680
+on the owner's Mac. Boot took under a second. The log file captured Notice
+level and above; the GUI's Trace setting did not reach the file, so there are
+no per-call trace counts. FPS was not recorded.
+
+### Firmware libraries RPCS3 loads (LLE)
+
+RPCS3 runs this game with 16 of Sony's own firmware modules loaded from
+`dev_flash` instead of its built-in reimplementations:
+
+| Area | Modules |
+|---|---|
+| SPURS, fibers | `libsre`, `libfiber` |
+| Movies | `libsail`, `libdmux`, `libdmuxpamf`, `libpamf`, `libvdec`, `libavcdec` |
+| Graphics, files, input | `libgcm_sys`, `libfs`, `libio` |
+| System utilities | `libsysutil`, `libsysutil_game`, `libsysutil_avconf_ext`, `libsysutil_np_trophy`, `libsysmodule` |
+
+These overlap almost exactly with the biggest gaps in §3 (`cellSail`,
+`cellSpurs`, `cellFiber`, `cellGcmSys`, `sys_fs`).
+
+### Movies
+
+The game reads PAMF streams (`cellPamfReader*`, 42 calls) through the demuxer
+and video decoder, with `libavcdec` loaded. The `.wmp` movies are therefore
+very likely H.264 (AVC) video in PAMF, which Android can decode in hardware
+(MediaCodec). `cellDmux` returned `CELL_EPERM` 18 times without visible effect.
+
+### SPU and SPURS
+
+- 1 system SPURS instance (1 kernel) and 1 user SPURS instance with 5 kernels;
+  7 SPU thread groups.
+- RPCS3 compiled 7,043 SPU blocks during the session.
+- 324 SPU TODOs, all one kind: reciprocal estimates (`spu_re`, `spu_rsqrte`)
+  inside fused multiply-adds that RPCS3 could not pattern-match. Our SPU
+  lifter must reproduce these estimate instructions exactly, or lighting and
+  animation math may drift.
+
+### Most frequent system calls (whole session)
+
+| Call | Count |
+|---|---|
+| `sys_timer_usleep` | 4,774,881 |
+| `_sys_lwmutex_lock` | 1,210,280 |
+| `sys_mutex_lock` | 897,044 |
+| `sys_mutex_unlock` | 760,993 |
+| `sys_event_queue_receive` | 539,918 |
+| `sys_cond_wait` | 296,881 |
+| `sys_cond_signal` | 224,007 |
+| `sys_cond_signal_all` | 136,054 |
+
+The game leans very hard on locks, condition variables and short sleeps. The
+runtime's versions of these must be cheap on ARM64, where every extra
+microsecond is multiplied by millions.
+
+### Errors and warnings
+
+- 66 errors, none fatal: movie-demuxer `CELL_EPERM`s, thread/lock `ESRCH`s
+  around thread exit, 3 lookups of patch-list files that are not on the disc
+  (expected), and 6 RSX cache misses.
+- 18,733 warnings, 93% of them SPU recompiler notes. RSX notes include 210
+  fragment programs that read registers they never wrote, which our shader
+  translator must handle the same way.
+- 66 PPU threads created. Host CPU averaged 17% (peak 48%).
+
+### What this changes
+
+1. **A second way to close the §3 gaps.** Instead of reimplementing
+   `cellSail`, `cellSpurs` and `cellFiber` by hand, we could recompile Sony's
+   own modules from the player's firmware file, as RPCS3 does at runtime.
+   That adds a setup step (the player supplies `PS3UPDAT.PUP`) and more code
+   to compile on the phone, so it is a decision for M2, not made here.
+2. **Movies can use hardware H.264 decoding** on the phone, which removes most
+   of the FMV performance worry in §7.
+3. **Lock and sleep performance** belongs in the M2 runtime work, not only in
+   later optimization.
+
+**Still to capture:** trace-level HLE call counts (needs per-module log levels
+in RPCS3's config and a restart of the game) and FPS figures.
