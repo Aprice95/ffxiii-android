@@ -1,0 +1,48 @@
+# ---- NEVER COMMIT GAME, FIRMWARE OR KEY MATERIAL ----
+# The project must contain only original code. Players supply their own disc files.
+/game/
+/firmware/
+*.PUP
+*.pup
+*.BIN
+*.bin
+*.elf
+*.ELF
+*.self
+*.SELF
+*.sprx
+*.prx
+*.iso
+*.ISO
+*.7z
+*.rap
+*.dkey
+*.sfo
+*.SFO
+*.trp
+
+# Generated recompiled game code is derived from the game: never commit it.
+/recomp_out/
+**/generated/
+
+# Local tool installs and downloads (see README for how to fetch them)
+/tools/rpcs3/
+/tools/ghidra_*/
+/tools/GhidraSPU/
+/tools/agi/
+/tools/_dl/
+/tools/*.log
+
+# Build outputs
+build/
+.cxx/
+.gradle/
+local.properties
+*.apk
+*.aab
+.venv/
+__pycache__/
+.DS_Store
+
+# Plan-execution scratch (superpowers)
+/.superpowers/
