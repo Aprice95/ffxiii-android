@@ -29,12 +29,20 @@ set(MBEDTLS_FATAL_WARNINGS OFF CACHE BOOL "" FORCE)
 set(USE_SHARED_MBEDTLS_LIBRARY OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(mbedtls)
 
+# nlohmann/json (MIT): manifest and settings files.
+FetchContent_Declare(nlohmann_json
+  URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
+  URL_HASH SHA256=d6c65aca6b1ed68e7a182f4757257b107ae403032760ed6ef121c9d55e81757d
+  DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+FetchContent_MakeAvailable(nlohmann_json)
+
 add_library(ffx_builder STATIC
   src/sha256.cpp
   src/sfo.cpp
+  src/manifest.cpp
 )
 target_include_directories(ffx_builder PUBLIC include)
-target_link_libraries(ffx_builder PRIVATE mbedcrypto)
+target_link_libraries(ffx_builder PRIVATE mbedcrypto nlohmann_json::nlohmann_json)
 target_compile_options(ffx_builder PRIVATE -Wall -Wextra -Wpedantic)
 
 if(FFX_BUILD_TESTS)
@@ -50,6 +58,7 @@ if(FFX_BUILD_TESTS)
   add_executable(ffx_builder_tests
     tests/sha256_test.cpp
     tests/sfo_test.cpp
+    tests/manifest_test.cpp
   )
   target_include_directories(ffx_builder_tests PRIVATE tests)
   target_link_libraries(ffx_builder_tests PRIVATE ffx_builder GTest::gtest_main)
