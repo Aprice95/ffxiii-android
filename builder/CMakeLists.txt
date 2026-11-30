@@ -31,6 +31,7 @@ FetchContent_MakeAvailable(mbedtls)
 
 add_library(ffx_builder STATIC
   src/sha256.cpp
+  src/sfo.cpp
 )
 target_include_directories(ffx_builder PUBLIC include)
 target_link_libraries(ffx_builder PRIVATE mbedcrypto)
@@ -48,7 +49,9 @@ if(FFX_BUILD_TESTS)
   include(GoogleTest)
   add_executable(ffx_builder_tests
     tests/sha256_test.cpp
+    tests/sfo_test.cpp
   )
+  target_include_directories(ffx_builder_tests PRIVATE tests)
   target_link_libraries(ffx_builder_tests PRIVATE ffx_builder GTest::gtest_main)
   gtest_discover_tests(ffx_builder_tests DISCOVERY_TIMEOUT 60)
 endif()
